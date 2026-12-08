@@ -145,5 +145,3 @@ st.download_button(
     file_name="Reporte_Produccion_Filtrado.xlsx",
     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 )
-pip install streamlit pandas plotly openpyxl
-streamlit run app_produccion.py
