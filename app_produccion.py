@@ -1,8 +1,16 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+from io import BytesIO
+
+# ==========================================
+# 1. CONFIGURACIÓN Y CONEXIÓN A GOOGLE SHEETS
+# ==========================================
 st.set_page_config(page_title="Control de Producción 2026", page_icon="🏭", layout="wide")
 
 SHEET_ID = "1etfiwJEhtA_jyx0Jn7L7nvl4NJYpfrWERMxsX69Vd1I"
 
-@st.cache_data(ttl=60)  # Se actualiza cada 60 segundos automáticamente
+@st.cache_data(ttl=60)
 def cargar_datos(sheet_id):
     url_act = f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet=Actividades"
     url_tur = f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet=Turnos"
@@ -10,11 +18,9 @@ def cargar_datos(sheet_id):
     df_act = pd.read_csv(url_act)
     df_tur = pd.read_csv(url_tur)
     
-    # Limpiar posibles filas vacías o de totales
     df_act = df_act[df_act['Fecha'].notna() & (df_act['ID_Act'].astype(str).str.upper() != 'TOTAL')].copy()
     df_tur = df_tur[df_tur['Fecha'].notna() & (df_tur['Fecha'].astype(str).str.upper() != 'TOTAL')].copy()
     
-    # Convertir tipos de datos (manejando comas decimales de formato regional)
     df_act['Fecha'] = pd.to_datetime(df_act['Fecha'])
     df_act['Cantidad'] = pd.to_numeric(df_act['Cantidad'], errors='coerce').fillna(0)
     df_act['Duracion_Horas'] = pd.to_numeric(
@@ -59,7 +65,6 @@ rango_fechas = st.sidebar.date_input(
 procesos_disp = sorted(df_act['Proceso'].dropna().unique().tolist())
 procesos_sel = st.sidebar.multiselect("Procesos", procesos_disp, default=procesos_disp)
 
-# Aplicar filtros
 if len(rango_fechas) == 2:
     f_ini, f_fin = pd.to_datetime(rango_fechas[0]), pd.to_datetime(rango_fechas[1])
     df_act_f = df_act[(df_act['Fecha'] >= f_ini) & (df_act['Fecha'] <= f_fin) & (df_act['Proceso'].isin(procesos_sel))]
